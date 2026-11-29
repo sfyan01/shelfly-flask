@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Shelfly — منخفض المخزون{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h2 style="margin-bottom: 4px;">الأصناف منخفضة المخزون</h2>
+    <p style="margin: 0; color: var(--muted); font-size: 14px;">
+      يظهر هنا كل صنف وصلت كميته الحالية إلى حد التنبيه أو أقل.
+    </p>
+  </div>
+
+  {% if items %}
+    {% for item in items %}
+      <div class="item-card low-stock">
+        <div class="item-top">
+          <div>
+            <span class="item-title">{{ item['name'] }}</span>
+            <span class="tag">{{ item['category'] }}</span>
+            <span class="alert-badge">مخزون منخفض</span>
+          </div>
+          <div>الكمية: <strong>{{ item['quantity'] }}</strong> (حد التنبيه: {{ item['min_stock'] }})</div>
+        </div>
+
+        <div class="item-meta">
+          الحالة الحالية: <strong>{{ item['status'] }}</strong>
+          {% if item['notes'] %}
+            | ملاحظات: {{ item['notes'] }}
+          {% endif %}
+        </div>
+
+        <div class="item-actions">
+          <form method="POST" action="{{ url_for('adjust_quantity', item_id=item['id'], action='inc') }}">
+            <input type="hidden" name="next" value="low_stock">
+            <button type="submit" class="btn-sm">+1</button>
+          </form>
+          <form method="POST" action="{{ url_for('adjust_quantity', item_id=item['id'], action='dec') }}">
+            <input type="hidden" name="next" value="low_stock">
+            <button type="submit" class="btn-sm">-1</button>
+          </form>
+          <form method="POST" action="{{ url_for('delete_item', item_id=item['id']) }}">
+            <input type="hidden" name="next" value="low_stock">
+            <button type="submit" class="btn-sm btn-danger">حذف</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card">
+      <p style="margin: 0;">ممتاز! لا توجد أي أصناف منخفضة المخزون حالياً.</p>
+    </div>
+  {% endif %}
+{% endblock %}

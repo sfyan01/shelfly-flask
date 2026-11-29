@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Shelfly — إضافة صنف جديد{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h2>إضافة صنف جديد إلى المخزون</h2>
+    <form method="POST" action="{{ url_for('add_item') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
+      <input type="text" name="name" placeholder="اسم الصنف أو الجهاز *" required>
+      <input type="text" name="category" placeholder="التصنيف (مثال: أجهزة)">
+      <input type="number" name="quantity" min="0" value="1" placeholder="الكمية">
+      <input type="number" name="min_stock" min="0" value="2" placeholder="حد التنبيه">
+      <select name="status">
+        <option value="متاح">متاح</option>
+        <option value="قيد الاستخدام">قيد الاستخدام</option>
+        <option value="صيانة">صيانة</option>
+      </select>
+      <input type="text" name="notes" placeholder="ملاحظات أو مكان الحفظ">
+      <button type="submit" class="btn-primary" style="grid-column: 1 / -1;">حفظ وإضافة للمخزون</button>
+    </form>
+  </div>
+{% endblock %}

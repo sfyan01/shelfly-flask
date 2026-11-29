@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Shelfly — المخزون{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <form method="GET" action="{{ url_for('index') }}" style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ search }}" placeholder="ابحث بالاسم أو التصنيف أو الملاحظات..." style="flex: 1; min-width: 180px;">
+      <select name="status">
+        <option value="الكل" {{ 'selected' if status_filter == 'الكل' or not status_filter else '' }}>كل الحالات</option>
+        <option value="متاح" {{ 'selected' if status_filter == 'متاح' else '' }}>متاح</option>
+        <option value="قيد الاستخدام" {{ 'selected' if status_filter == 'قيد الاستخدام' else '' }}>قيد الاستخدام</option>
+        <option value="صيانة" {{ 'selected' if status_filter == 'صيانة' else '' }}>صيانة</option>
+      </select>
+      <button type="submit" class="btn-primary">تطبيق</button>
+    </form>
+  </div>
+
+  {% if items %}
+    {% for item in items %}
+      <div class="item-card {{ 'low-stock' if item['quantity'] <= item['min_stock'] else '' }}">
+        <div class="item-top">
+          <div>
+            <span class="item-title">{{ item['name'] }}</span>
+            <span class="tag">{{ item['category'] }}</span>
+            {% if item['quantity'] <= item['min_stock'] %}
+              <span class="alert-badge">مخزون منخفض</span>
+            {% endif %}
+          </div>
+          <div>الكمية: <strong>{{ item['quantity'] }}</strong> (حد التنبيه: {{ item['min_stock'] }})</div>
+        </div>
+
+        <div class="item-meta">
+          الحالة الحالية: <strong>{{ item['status'] }}</strong>
+          {% if item['notes'] %}
+            | ملاحظات: {{ item['notes'] }}
+          {% endif %}
+        </div>
+
+        <div class="item-actions">
+          <form method="POST" action="{{ url_for('adjust_quantity', item_id=item['id'], action='inc') }}">
+            <input type="hidden" name="next" value="index">
+            <button type="submit" class="btn-sm">+1</button>
+          </form>
+          <form method="POST" action="{{ url_for('adjust_quantity', item_id=item['id'], action='dec') }}">
+            <input type="hidden" name="next" value="index">
+            <button type="submit" class="btn-sm">-1</button>
+          </form>
+
+          <form method="POST" action="{{ url_for('change_status', item_id=item['id']) }}">
+            <input type="hidden" name="next" value="index">
+            <select name="status" class="btn-sm">
+              <option value="متاح" {{ 'selected' if item['status'] == 'متاح' else '' }}>متاح</option>
+              <option value="قيد الاستخدام" {{ 'selected' if item['status'] == 'قيد الاستخدام' else '' }}>قيد الاستخدام</option>
+              <option value="صيانة" {{ 'selected' if item['status'] == 'صيانة' else '' }}>صيانة</option>
+            </select>
+            <button type="submit" class="btn-sm">تحديث الحالة</button>
+          </form>
+
+          <form method="POST" action="{{ url_for('delete_item', item_id=item['id']) }}">
+            <input type="hidden" name="next" value="index">
+            <button type="submit" class="btn-sm btn-danger">حذف</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card">
+      <p style="margin: 0;">
+        لا توجد أصناف مطابقة حالياً. يمكنك إضافة صنف جديد من تبويب
+        <a href="{{ url_for('add_item') }}">إضافة صنف</a>.
+      </p>
+    </div>
+  {% endif %}
+{% endblock %}
+
